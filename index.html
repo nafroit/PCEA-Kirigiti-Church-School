@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Church School Ministry — PCEA Kirigiti Parish</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Church School Ministry app for PCEA Kirigiti Parish">
+<meta name="theme-color" content="#1b2a5c">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Church School">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<meta name="format-detection" content="telephone=no">
+<style>
+:root{--navy:#1b2a5c;--deep:#111c40;--gold:#d4a72c;--paper:#fbf8ef;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--navy);overflow:hidden;overscroll-behavior:none;
+  -webkit-text-size-adjust:100%;font-family:var(--sans)}
+
+#app{position:fixed;left:0;right:0;border:0;width:100%;background:#fff;
+  top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);
+  height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+
+/* ---------- Splash ---------- */
+#splash{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;color:#fff;padding:24px;transition:opacity .5s ease,transform .5s ease;
+  background:radial-gradient(120% 70% at 50% 28%,#2a3d84 0%,var(--navy) 46%,var(--deep) 100%)}
+#splash.hide{opacity:0;transform:scale(1.03);pointer-events:none}
+.mark{width:132px;height:132px;margin-bottom:26px;overflow:visible}
+.ring{fill:none;stroke:var(--gold);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:340;stroke-dashoffset:340;
+  transform:rotate(-90deg);transform-origin:60px 60px;animation:draw 1.3s .15s cubic-bezier(.6,.1,.2,1) forwards}
+.halo{fill:none;stroke:rgba(212,167,44,.28);stroke-width:1}
+.cross{fill:var(--gold);opacity:0;transform-origin:60px 60px;animation:rise .7s .85s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes rise{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
+#splash h1{margin:0;font:600 clamp(1.7rem,7vw,2.35rem)/1.1 var(--serif);letter-spacing:.01em}
+.sub{margin:10px 0 0;font-size:1rem;color:#e9d7a0;letter-spacing:.04em}
+.cong{display:flex;margin:22px 0 34px;font-size:.88rem;color:rgba(255,255,255,.78)}
+.cong span{padding:0 14px}
+.cong span+span{border-left:1px solid rgba(212,167,44,.55)}
+.bar{width:150px;height:3px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+.bar i{display:block;width:45%;height:100%;border-radius:3px;background:var(--gold);animation:slide 1.25s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-110%)}100%{transform:translateX(250%)}}
+#slow{display:none;margin-top:24px;font-size:.95rem;color:rgba(255,255,255,.85)}
+#slow a{color:var(--gold);font-weight:700}
+
+/* ---------- Install sheet ---------- */
+#install{position:fixed;z-index:10;left:12px;right:12px;margin:0 auto;max-width:460px;display:flex;gap:14px;align-items:flex-start;
+  bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--paper);color:var(--navy);
+  border-radius:20px;padding:16px;box-shadow:0 14px 40px rgba(10,16,40,.38);border:1px solid rgba(27,42,92,.1);
+  transform:translateY(130%);transition:transform .45s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+#install.show{transform:none;visibility:visible}
+#install .ico{flex:none;width:46px;height:46px;border-radius:12px;background:var(--navy)}
+#install .body{flex:1;min-width:0}
+#install strong{display:block;font:600 1.05rem/1.2 var(--serif)}
+#install p{margin:5px 0 0;font-size:.9rem;line-height:1.4;color:#3d4a73}
+#install .share{width:1.05em;height:1.05em;vertical-align:-.18em;margin:0 1px}
+#install .acts{display:flex;gap:8px;margin-top:12px}
+#install button{border:0;border-radius:10px;padding:10px 16px;font:700 .88rem var(--sans);cursor:pointer}
+#instGo{background:var(--navy);color:#fff}
+#installClose{background:transparent;color:var(--navy);padding:10px 12px}
+#install button:focus-visible,#slow a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+#offline{position:fixed;z-index:12;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-160%);
+  background:var(--gold);color:var(--navy);font:700 .85rem var(--sans);padding:8px 16px;border-radius:20px;
+  transition:transform .3s ease;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#offline.show{transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){
+  .ring{animation:none;stroke-dashoffset:0}.cross{animation:none;opacity:1}
+  .bar i{animation:none;width:100%}#splash,#install,#offline{transition:none}
+}
+</style>
+</head>
+<body>
+
+<iframe id="app" title="Church School Ministry"
+        allow="clipboard-write; fullscreen; camera; microphone; geolocation"
+        referrerpolicy="strict-origin-when-cross-origin"></iframe>
+
+<div id="splash">
+  <svg class="mark" viewBox="0 0 120 120" aria-hidden="true">
+    <circle class="halo" cx="60" cy="60" r="64"/>
+    <circle class="ring" cx="60" cy="60" r="54"/>
+    <path class="cross" d="M54 26h12v25h25v12H66v31H54V63H29V51h25z"/>
+  </svg>
+  <h1>Church School Ministry</h1>
+  <p class="sub">PCEA Kirigiti Parish</p>
+  <div class="cong"><span>Kirigiti</span><span>Mount Olives</span><span>Riabai</span></div>
+  <div class="bar" role="progressbar" aria-label="Loading"><i></i></div>
+  <div id="slow">Taking longer than usual…<br><a id="direct" href="#">Open the app directly</a></div>
+</div>
+
+<div id="install" role="dialog" aria-label="Install app">
+  <svg class="ico" viewBox="0 0 46 46" aria-hidden="true"><path fill="#d4a72c" d="M20 9h6v13h12v6H26v13h-6V28H8v-6h12z"/></svg>
+  <div class="body">
+    <strong>Keep it on your home screen</strong>
+    <p id="installTxt"></p>
+    <div class="acts"><button id="instGo" style="display:none">Install</button><button id="installClose">Not now</button></div>
+  </div>
+</div>
+<div id="offline" role="status">You are offline</div>
+
+<noscript><p style="color:#fff;padding:24px">Please enable JavaScript to use this app.</p></noscript>
+
+<script>
+(function () {
+  // ======= CONFIG: your Google Apps Script web app URL (ends with /exec) =======
+  var APP_URL = "https://script.google.com/macros/s/AKfycby0QpF07RjUUg1rCZfGS0b1N2OjNPl40gBCfAwC-MD1FAQ-FOeF2YJoV9fTlJQVxeHrbA/exec";
+  // =============================================================================
+
+  var $ = function (id) { return document.getElementById(id); };
+  var frame = $('app'), splash = $('splash'), slow = $('slow'), direct = $('direct');
+  var started = Date.now();
+
+  // Forward ?query and #hash (deep links) to the Apps Script app, minus our own "source" flag
+  var qs = new URLSearchParams(location.search); qs.delete('source');
+  var target = APP_URL + (qs.toString() ? '?' + qs.toString() : '') + location.hash;
+  direct.href = target;
+
+  // ?direct=1 skips the frame (useful if Google sign-in is needed)
+  if (new URLSearchParams(location.search).get('direct') === '1') { location.replace(target); return; }
+
+  frame.src = target;
+  var slowTimer = setTimeout(function () { slow.style.display = 'block'; }, 12000);
+  frame.addEventListener('load', function () {
+    clearTimeout(slowTimer);
+    // let the opening animation finish before revealing the app
+    setTimeout(function () {
+      splash.classList.add('hide');
+      setTimeout(function () { splash.style.display = 'none'; }, 550);
+    }, Math.max(0, 1500 - (Date.now() - started)));
+  });
+
+  // ---- Service worker ----
+  if ('serviceWorker' in navigator) {
+    addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+
+  // ---- Offline pill ----
+  var off = $('offline');
+  function net() { off.classList.toggle('show', !navigator.onLine); }
+  addEventListener('online', net); addEventListener('offline', net); net();
+
+  // ---- Install sheet ----
+  var ua = navigator.userAgent || '';
+  var isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var standalone = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  var box = $('install'), txt = $('installTxt'), go = $('instGo'), key = 'kirigiti_install_dismissed', deferred = null;
+
+  function dismissed() { try { return localStorage.getItem(key) === '1'; } catch (e) { return false; } }
+  function reveal() { if (!standalone && !dismissed()) setTimeout(function () { box.classList.add('show'); }, 3000); }
+  $('installClose').onclick = function () {
+    box.classList.remove('show');
+    try { localStorage.setItem(key, '1'); } catch (e) {}
+  };
+
+  if (isIOS && !standalone) {
+    txt.innerHTML = 'Tap <svg class="share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M5 11v9h14v-9"/></svg> <b>Share</b>, then <b>Add to Home Screen</b>.';
+    reveal();
+  }
+  addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferred = e;
+    txt.textContent = 'Open the app in one tap, even on a weak connection.';
+    go.style.display = ''; reveal();
+  });
+  go.onclick = function () { if (deferred) deferred.prompt(); deferred = null; box.classList.remove('show'); };
+  addEventListener('appinstalled', function () { box.classList.remove('show'); });
+})();
+</script>
+</body>
+</html>
